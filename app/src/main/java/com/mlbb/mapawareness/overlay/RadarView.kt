@@ -153,7 +153,7 @@ class RadarView(context: Context) : View(context) {
             for (i in 1 until points.size) {
                 val p0 = points[i - 1]
                 val p1 = points[i]
-                canvas.drawLine(left + p0.x * mapW, p0.y * mapH,
+                c.drawLine(left + p0.x * mapW, p0.y * mapH,
                     left + p1.x * mapW, p1.y * mapH, trailPaint)
             }
         }
@@ -161,16 +161,16 @@ class RadarView(context: Context) : View(context) {
         val y = t.y * mapH
         val radius = max(t.radius * mapW, 6f * density)
         if (t.visible) {
-            canvas.drawCircle(x, y, radius, paint)
+            c.drawCircle(x, y, radius, paint)
             val vx = t.velocityX
             val vy = t.velocityY
             if (vx != null && vy != null && t.directionConfidence >= 0.15f) {
                 val scale = 0.18f * min(mapW, mapH)
-                canvas.drawLine(x, y, x + vx * scale, y + vy * scale, trailPaint)
+                c.drawLine(x, y, x + vx * scale, y + vy * scale, trailPaint)
             }
         } else {
             // Last observed position only; no extrapolated or invented location.
-            canvas.drawCircle(x, y, radius + 2f * density, missingPaint)
+            c.drawCircle(x, y, radius + 2f * density, missingPaint)
         }
     }
 
