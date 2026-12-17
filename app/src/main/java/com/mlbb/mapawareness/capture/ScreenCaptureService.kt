@@ -75,7 +75,7 @@ class ScreenCaptureService : Service() {
 
         try {
             val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-            val projection = mpm.getMediaProjection(resultCode, data)
+            val projection = mpm.getMediaProjection(resultCode, data) ?: throw IllegalStateException("Screen capture permission was not accepted")
             val manager = CaptureManager(applicationContext, projection) { shutdown("Capture was stopped by the system") }
             manager.start()
             captureManager = manager
