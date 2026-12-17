@@ -23,3 +23,15 @@ Status: source written; compiled only via GitHub Actions (see Actions tab).
 ## Not in Phase 1
 No detection, tracking, alerts, settings, OpenCV or Room yet. The radar deliberately draws
 no indicators because nothing is detected.
+
+## Phase 2 (minimap recognition)
+- Vision core (`vision/`) is pure Kotlin: HSV masks, blob finding, ring/disc shape checks.
+  Verified with synthetic minimaps (8 checks: rings, gapped rings, noise, lines,
+  oversized/tiny blobs, wrong colours, objective-region counts, calibration scaling).
+- NOT verified: real MLBB screenshots. Colour ranges and size limits are starting guesses
+  and will likely need tuning (sensitivity slider first).
+- Calibration: start capture, open MLBB, tap SNAP on the radar, then Dashboard > Calibrate minimap.
+- Turtle/Lord regions are unverified estimates; objective awareness is region-based
+  (counts visible indicators inside the region). No objective icon recognition yet.
+- Automatic minimap detection is intentionally not implemented (cannot be made reliable
+  without reference data); the preset comes from the 1536x694 reference coordinates.

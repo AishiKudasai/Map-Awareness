@@ -8,12 +8,14 @@ import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.mlbb.mapawareness.capture.AnalysisSnapshot
 import kotlin.math.max
 
 /** Adds, moves and removes the floating radar window. Requires the overlay permission. */
 class RadarOverlayManager(
     private val context: Context,
-    private val onStopRequested: () -> Unit
+    private val onStopRequested: () -> Unit,
+    private val onSnapshotRequested: () -> Unit
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var root: LinearLayout? = null
@@ -27,7 +29,7 @@ class RadarOverlayManager(
         fun dp(v: Int) = (v * dm.density).toInt()
 
         val radar = RadarView(context).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(220), dp(170))
+            layoutParams = LinearLayout.LayoutParams(dp(220), dp(284))
         }
 
         val title = TextView(context).apply {
@@ -46,6 +48,10 @@ class RadarOverlayManager(
             layoutParams = LinearLayout.LayoutParams(dp(40), dp(36))
             setOnClickListener { action() }
         }
+        val snapButton = headerButton("SNAP") { onSnapshotRequested() }.apply {
+            textSize = 11f
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(36))
+        }
         val minimizeButton = headerButton("\u2013") { toggleMinimized() }
         val closeButton = headerButton("\u2715") { onStopRequested() }
 
@@ -53,6 +59,7 @@ class RadarOverlayManager(
             orientation = LinearLayout.HORIZONTAL
             setBackgroundColor(Color.parseColor("#16243F"))
             addView(title)
+            addView(snapButton)
             addView(minimizeButton)
             addView(closeButton)
         }
@@ -107,6 +114,10 @@ class RadarOverlayManager(
 
     fun updateStatus(lines: List<String>) {
         radarView?.setStatus(lines)
+    }
+
+    fun updateAnalysis(snapshot: AnalysisSnapshot?) {
+        radarView?.setAnalysis(snapshot)
     }
 
     private fun toggleMinimized() {

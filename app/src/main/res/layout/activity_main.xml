@@ -17,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Phase 1: foundation, capture permission, floating radar"
+        android:text="Phase 2: minimap calibration and recognition"
         android:textColor="#9FB3D1"
         android:textSize="13sp" />
 
@@ -54,4 +54,11 @@
             android:layout_weight="1"
             android:text="Stop" />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/calibrateButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Calibrate minimap" />
 </LinearLayout>

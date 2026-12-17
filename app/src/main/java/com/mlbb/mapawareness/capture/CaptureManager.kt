@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
+import android.util.Log
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import kotlin.math.max
@@ -23,6 +24,7 @@ import kotlin.math.min
 class CaptureManager(
     private val context: Context,
     private val projection: MediaProjection,
+    private val pipeline: MinimapPipeline,
     private val onProjectionStopped: () -> Unit
 ) {
     private var thread: HandlerThread? = null
@@ -62,7 +64,13 @@ class CaptureManager(
                 null
             }
             if (image != null) {
-                image.close() // always release the buffer
+                try {
+                    pipeline.onImage(image, SystemClock.elapsedRealtime())
+                } catch (e: Exception) {
+                    Log.e("CaptureManager", "frame analysis failed", e)
+                } finally {
+                    image.close() // always release the buffer
+                }
                 onFrameAvailable()
             }
         }, handler)
@@ -93,6 +101,8 @@ class CaptureManager(
             CaptureState.update { it.copy(framesReceived = count) }
         }
     }
+
+    fun requestSnapshot() = pipeline.requestSnapshot()
 
     /** Idempotent. Releases everything in the correct order. */
     fun stop() {

@@ -24,6 +24,9 @@ jobs:
         run: |
           set -o pipefail
           gradle assembleDebug --console=plain 2>&1 | tee build.log
+      - name: Unit tests (vision)
+        continue-on-error: true
+        run: gradle testDebugUnitTest --console=plain
       - name: Show errors only
         if: failure()
         run: |

@@ -23,6 +23,7 @@ import com.mlbb.mapawareness.capture.CaptureSnapshot
 import com.mlbb.mapawareness.capture.CaptureState
 import com.mlbb.mapawareness.capture.CaptureStatus
 import com.mlbb.mapawareness.capture.ScreenCaptureService
+import com.mlbb.mapawareness.ui.CalibrationActivity
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -62,6 +63,9 @@ class MainActivity : AppCompatActivity() {
         stopButton = findViewById(R.id.stopButton)
 
         startButton.setOnClickListener { onStartClicked() }
+        findViewById<Button>(R.id.calibrateButton).setOnClickListener {
+            startActivity(Intent(this, CalibrationActivity::class.java))
+        }
         stopButton.setOnClickListener { startService(ScreenCaptureService.stopIntent(this)) }
 
         lifecycleScope.launch {

@@ -16,6 +16,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.mlbb.mapawareness.MainActivity
 import com.mlbb.mapawareness.R
+import com.mlbb.mapawareness.data.CalibrationStore
 import com.mlbb.mapawareness.overlay.RadarOverlayManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -76,11 +77,15 @@ class ScreenCaptureService : Service() {
         try {
             val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val projection = mpm.getMediaProjection(resultCode, data) ?: throw IllegalStateException("Screen capture permission was not accepted")
-            val manager = CaptureManager(applicationContext, projection) { shutdown("Capture was stopped by the system") }
+            val manager = CaptureManager(applicationContext, projection, MinimapPipeline(CalibrationStore(applicationContext))) { shutdown("Capture was stopped by the system") }
             manager.start()
             captureManager = manager
 
-            val radar = RadarOverlayManager(this) { shutdown(null) }
+            val radar = RadarOverlayManager(
+                this,
+                onStopRequested = { shutdown(null) },
+                onSnapshotRequested = { captureManager?.requestSnapshot() }
+            )
             radar.show()
             overlay = radar
         } catch (e: Exception) {
@@ -91,14 +96,12 @@ class ScreenCaptureService : Service() {
         scope.launch {
             CaptureState.state.collect { s ->
                 overlay?.updateStatus(
-                    listOf(
-                        "Capture: " + s.status.name,
-                        "Size: " + s.width + "x" + s.height,
-                        "Frames: " + s.framesReceived,
-                        "Detection: not implemented yet"
-                    )
+                    listOf("Capture " + s.status.name + " " + s.width + "x" + s.height)
                 )
             }
+        }
+        scope.launch {
+            AnalysisState.state.collect { a -> overlay?.updateAnalysis(a) }
         }
     }
 
@@ -109,6 +112,7 @@ class ScreenCaptureService : Service() {
         captureManager = null
         overlay?.hide()
         overlay = null
+        AnalysisState.clear()
     }
 
     private fun shutdown(error: String?) {
