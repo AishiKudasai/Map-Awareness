@@ -1,6 +1,7 @@
 package com.mlbb.mapawareness.tracking
 
 import com.mlbb.mapawareness.vision.IndicatorType
+import com.mlbb.mapawareness.vision.Detection
 
 /** One observed position. Coordinates are normalized to the calibrated minimap (0..1). */
 data class PositionSample(
@@ -38,5 +39,7 @@ data class TrackingSnapshot(
     val visibleEnemies: Int,
     val visibleAllies: Int,
     val missingEnemies: Int,
-    val missingAllies: Int
+    val missingAllies: Int,
+    /** Current local-player observation; never included in ally/enemy totals. */
+    val player: Detection? = null
 )

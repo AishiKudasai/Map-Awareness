@@ -4,7 +4,8 @@ package com.mlbb.mapawareness.vision
 class MinimapProcessor(
     private val enemyDetector: EnemyDetector = EnemyDetector(),
     private val allyDetector: AllyDetector = AllyDetector(),
-    private val objectiveDetector: ObjectiveDetector = ObjectiveDetector()
+    private val objectiveDetector: ObjectiveDetector = ObjectiveDetector(),
+    private val playerDetector: PlayerDetector = PlayerDetector()
 ) {
     private var hsv: HsvImage? = null
 
@@ -20,8 +21,12 @@ class MinimapProcessor(
         val config = DetectionConfig.forSensitivity(calibration.sensitivity)
         val enemies = enemyDetector.detect(img, config)
         val allies = allyDetector.detect(img, config)
+        val player = playerDetector.detectPlayer(img, config)
         val objectives = objectiveDetector.read(calibration, enemies, allies)
         val ms = (System.nanoTime() - start) / 1_000_000f
-        return FrameAnalysis(timestampMs, frame.width, frame.height, enemies, allies, objectives, ms)
+        return FrameAnalysis(
+            timestampMs, frame.width, frame.height,
+            enemies, allies, objectives, ms, player
+        )
     }
 }

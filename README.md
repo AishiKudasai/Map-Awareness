@@ -47,3 +47,25 @@ no indicators because nothing is detected.
 - Tightened initial colour/shape thresholds to reduce obvious false positives.
 
 These thresholds are still starting values and must be validated against real MLBB captures on the target device. They may miss some legitimate indicators. Recalibrate sensitivity if necessary.
+
+
+## Phase 3.2 – Touch-through map overlay
+
+- Enlarged the minimap display to 220dp square.
+- Removed capture/status/footer text from the floating map.
+- Made the map surface background transparent.
+- Split the overlay into two Android windows: an interactive header and a non-touchable map.
+- Touches on the map itself pass through to the game; SNAP, minimize, close, and title dragging remain interactive.
+- This does not change recognition classification. Hero-vs-tower and Lord/Turtle icon recognition still require validated icon/template data from real minimap screenshots.
+
+
+## Phase 3.3 – Local player marker
+
+- Added `IndicatorType.PLAYER` and `PlayerDetector`.
+- Detects a gold/yellow circular indicator using the same round/ring validation as hero indicators.
+- Selects the strongest candidate as the local player observation.
+- Player position is carried separately through `FrameAnalysis` and `TrackingSnapshot`.
+- Radar draws the player marker in gold.
+- Player is excluded from enemy/allied tracking totals and cannot be mistaken for an allied hero by the tracker.
+
+The yellow hue interval is an initial estimate. Yellow/gold towers and other map decorations can have similar colors; circular shape/ring checks reduce these false positives but do not guarantee perfect recognition. Validate against several real captures before relying on player-relative alerts.

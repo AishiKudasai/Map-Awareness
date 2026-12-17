@@ -1,14 +1,10 @@
 package com.mlbb.mapawareness.vision
 
-enum class IndicatorType { ENEMY, ALLY }
+enum class IndicatorType { ENEMY, ALLY, PLAYER }
 
 /**
- * One recognized indicator on the minimap.
- * Coordinates are normalized to the minimap crop (0..1, origin top-left).
- *
- * Two confidences are kept separate on purpose:
- *  - recognitionConfidence: how well the shape/size matches a hero indicator.
- *  - colorConfidence: how clean the colour (team classification) is.
+ * A detected circular hero indicator. Coordinates are normalized to the
+ * calibrated minimap crop (0..1, origin top-left).
  */
 data class Detection(
     val type: IndicatorType,
@@ -20,7 +16,6 @@ data class Detection(
     val pixelCount: Int
 )
 
-/** What is visible inside an objective region. Evidence only, no claims about intent. */
 data class ObjectiveReading(
     val id: ObjectiveId,
     val region: NormRect,
@@ -35,5 +30,7 @@ data class FrameAnalysis(
     val enemies: List<Detection>,
     val allies: List<Detection>,
     val objectives: List<ObjectiveReading>,
-    val processingMs: Float
+    val processingMs: Float,
+    /** Gold/yellow circular player portrait, kept separate from team counts. */
+    val player: Detection? = null
 )

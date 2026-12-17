@@ -102,7 +102,8 @@ class MovementTracker(
             visibleEnemies = results.count { it.type == IndicatorType.ENEMY && it.visible },
             visibleAllies = results.count { it.type == IndicatorType.ALLY && it.visible },
             missingEnemies = results.count { it.type == IndicatorType.ENEMY && !it.visible },
-            missingAllies = results.count { it.type == IndicatorType.ALLY && !it.visible }
+            missingAllies = results.count { it.type == IndicatorType.ALLY && !it.visible },
+            player = frame.player
         )
     }
 
