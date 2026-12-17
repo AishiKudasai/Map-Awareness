@@ -12,6 +12,8 @@ import android.view.View
 import com.mlbb.mapawareness.capture.AnalysisSnapshot
 import com.mlbb.mapawareness.vision.Detection
 import com.mlbb.mapawareness.vision.ObjectiveId
+import com.mlbb.mapawareness.tracking.TrackedIndicator
+import com.mlbb.mapawareness.vision.IndicatorType
 import kotlin.math.max
 import kotlin.math.min
 
@@ -43,6 +45,16 @@ class RadarView(context: Context) : View(context) {
         color = Color.parseColor("#3D8BFF")
         style = Paint.Style.STROKE
         strokeWidth = 2f * density
+    }
+    private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#FFFFC247")
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f * density
+    }
+    private val missingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#FFFFC247")
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f * density
     }
     private val regionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#FF9800")
@@ -98,8 +110,13 @@ class RadarView(context: Context) : View(context) {
                         left + r.left * mapW + 3f * density, r.top * mapH + 12f * density, text
                     )
                 }
-                a.enemies.forEach { drawDetection(canvas, it, enemyPaint, left, mapW, mapH) }
-                a.allies.forEach { drawDetection(canvas, it, allyPaint, left, mapW, mapH) }
+                val tracking = s.tracking
+                if (tracking != null) {
+                    tracking.indicators.forEach { drawTracked(canvas, it, left, mapW, mapH) }
+                } else {
+                    a.enemies.forEach { drawDetection(canvas, it, enemyPaint, left, mapW, mapH) }
+                    a.allies.forEach { drawDetection(canvas, it, allyPaint, left, mapW, mapH) }
+                }
             }
         } else {
             canvas.drawText("No minimap frame yet", 8f * density, 20f * density, text)
@@ -111,13 +128,49 @@ class RadarView(context: Context) : View(context) {
             lines.add("Crop is not a usable minimap")
             lines.add("Check calibration")
         } else if (a != null) {
-            lines.add("Enemies " + a.enemies.size + "  Allies " + a.allies.size)
+            val tracking = snapshot?.tracking
+            if (tracking != null) {
+                lines.add("Visible E ${tracking.visibleEnemies} / A ${tracking.visibleAllies}")
+                lines.add("Missing E ${tracking.missingEnemies} / A ${tracking.missingAllies}")
+                lines.add("Tracks ${tracking.indicators.size}")
+            } else {
+                lines.add("Enemies " + a.enemies.size + "  Allies " + a.allies.size)
+            }
             lines.add("Analysis " + String.format("%.1f", a.processingMs) + " ms")
         }
         var y = height - footerH + 14f * density
         for (line in lines) {
             canvas.drawText(line, 8f * density, y, text)
             y += 14f * density
+        }
+    }
+
+
+    private fun drawTracked(c: Canvas, t: TrackedIndicator, left: Float, mapW: Float, mapH: Float) {
+        val paint = if (t.type == IndicatorType.ENEMY) enemyPaint else allyPaint
+        val points = t.history
+        if (points.size >= 2) {
+            for (i in 1 until points.size) {
+                val p0 = points[i - 1]
+                val p1 = points[i]
+                canvas.drawLine(left + p0.x * mapW, p0.y * mapH,
+                    left + p1.x * mapW, p1.y * mapH, trailPaint)
+            }
+        }
+        val x = left + t.x * mapW
+        val y = t.y * mapH
+        val radius = max(t.radius * mapW, 6f * density)
+        if (t.visible) {
+            canvas.drawCircle(x, y, radius, paint)
+            val vx = t.velocityX
+            val vy = t.velocityY
+            if (vx != null && vy != null && t.directionConfidence >= 0.15f) {
+                val scale = 0.18f * min(mapW, mapH)
+                canvas.drawLine(x, y, x + vx * scale, y + vy * scale, trailPaint)
+            }
+        } else {
+            // Last observed position only; no extrapolated or invented location.
+            canvas.drawCircle(x, y, radius + 2f * density, missingPaint)
         }
     }
 

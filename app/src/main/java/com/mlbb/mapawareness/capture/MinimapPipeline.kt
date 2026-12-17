@@ -5,6 +5,7 @@ import com.mlbb.mapawareness.data.CalibrationStore
 import com.mlbb.mapawareness.vision.MinimapProcessor
 import com.mlbb.mapawareness.vision.MinimapRegionDetector
 import com.mlbb.mapawareness.vision.PixelFrame
+import com.mlbb.mapawareness.tracking.TrackingManager
 
 /**
  * Glue between captured frames and the pure-Kotlin vision core.
@@ -16,6 +17,7 @@ class MinimapPipeline(private val store: CalibrationStore) {
     private var lastReloadMs = 0L
     private var lastProcessMs = 0L
     private val processor = MinimapProcessor()
+    private val trackingManager = TrackingManager()
     private var pixels = IntArray(0)
     private var rowBuf = ByteArray(0)
     private var framesProcessed = 0L
@@ -47,6 +49,7 @@ class MinimapPipeline(private val store: CalibrationStore) {
         val frame = PixelFrame(rect.width, rect.height, pixels)
         val usable = MinimapRegionDetector.looksUsable(frame)
         val analysis = if (usable) processor.process(frame, calibration, nowMs) else null
+        val tracking = analysis?.let { trackingManager.process(it) }
 
         val pw = 120
         val ph = (pw.toLong() * rect.height / rect.width).toInt().coerceAtLeast(1)
@@ -58,7 +61,7 @@ class MinimapPipeline(private val store: CalibrationStore) {
             }
         }
         framesProcessed++
-        AnalysisState.publish(AnalysisSnapshot(analysis, pw, ph, preview, usable, framesProcessed))
+        AnalysisState.publish(AnalysisSnapshot(analysis, pw, ph, preview, usable, framesProcessed, tracking))
         return true
     }
 }

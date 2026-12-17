@@ -1,6 +1,7 @@
 package com.mlbb.mapawareness.capture
 
 import com.mlbb.mapawareness.vision.FrameAnalysis
+import com.mlbb.mapawareness.tracking.TrackingSnapshot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +19,8 @@ class AnalysisSnapshot(
     val previewHeight: Int,
     val preview: IntArray,
     val minimapUsable: Boolean,
-    val framesProcessed: Long
+    val framesProcessed: Long,
+    val tracking: TrackingSnapshot? = null
 )
 
 object AnalysisState {
