@@ -35,3 +35,15 @@ no indicators because nothing is detected.
   (counts visible indicators inside the region). No objective icon recognition yet.
 - Automatic minimap detection is intentionally not implemented (cannot be made reliable
   without reference data); the preset comes from the 1536x694 reference coordinates.
+
+
+## Phase 3.1 – Cleaner compact radar
+
+- Reduced floating window width from 220dp to 168dp.
+- Reduced header height and made the panel translucent.
+- Replaced large yellow detection rings and cluttered trails with small blue ally and red enemy markers.
+- Only tracks seen in at least two observations are drawn.
+- Missing observations are summarized as a count; no stale positions are drawn.
+- Tightened initial colour/shape thresholds to reduce obvious false positives.
+
+These thresholds are still starting values and must be validated against real MLBB captures on the target device. They may miss some legitimate indicators. Recalibrate sensitivity if necessary.

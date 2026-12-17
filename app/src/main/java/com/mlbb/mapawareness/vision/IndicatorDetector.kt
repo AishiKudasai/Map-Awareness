@@ -12,10 +12,10 @@ data class DetectionConfig(
     val minSaturation: Float,
     val minValue: Float,
     val minRecognition: Float,
-    val minDiameterFrac: Float = 0.055f,
-    val maxDiameterFrac: Float = 0.17f,
-    val minAspect: Float = 0.6f,
-    val minRingCoverage: Float = 0.6f,
+    val minDiameterFrac: Float = 0.065f,
+    val maxDiameterFrac: Float = 0.145f,
+    val minAspect: Float = 0.72f,
+    val minRingCoverage: Float = 0.72f,
     val sectors: Int = 12
 ) {
     companion object {
@@ -25,9 +25,9 @@ data class DetectionConfig(
         fun forSensitivity(sensitivity: Float): DetectionConfig {
             val s = sensitivity.coerceIn(0f, 1f)
             return DetectionConfig(
-                minSaturation = lerp(0.65f, 0.40f, s),
-                minValue = lerp(0.55f, 0.35f, s),
-                minRecognition = lerp(0.72f, 0.50f, s)
+                minSaturation = lerp(0.72f, 0.48f, s),
+                minValue = lerp(0.58f, 0.40f, s),
+                minRecognition = lerp(0.80f, 0.62f, s)
             )
         }
     }

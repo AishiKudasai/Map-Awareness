@@ -29,7 +29,7 @@ class RadarOverlayManager(
         fun dp(v: Int) = (v * dm.density).toInt()
 
         val radar = RadarView(context).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(220), dp(284))
+            layoutParams = LinearLayout.LayoutParams(dp(168), dp(168))
         }
 
         val title = TextView(context).apply {
@@ -38,26 +38,26 @@ class RadarOverlayManager(
             textSize = 12f
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10), 0, 0, 0)
-            layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f)
+            layoutParams = LinearLayout.LayoutParams(0, dp(32), 1f)
         }
         fun headerButton(label: String, action: () -> Unit) = TextView(context).apply {
             text = label
             setTextColor(Color.WHITE)
             textSize = 16f
             gravity = Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(36))
+            layoutParams = LinearLayout.LayoutParams(dp(32), dp(32))
             setOnClickListener { action() }
         }
         val snapButton = headerButton("SNAP") { onSnapshotRequested() }.apply {
             textSize = 11f
-            layoutParams = LinearLayout.LayoutParams(dp(48), dp(36))
+            layoutParams = LinearLayout.LayoutParams(dp(42), dp(32))
         }
         val minimizeButton = headerButton("\u2013") { toggleMinimized() }
         val closeButton = headerButton("\u2715") { onStopRequested() }
 
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(Color.parseColor("#16243F"))
+            setBackgroundColor(Color.parseColor("#B316243F"))
             addView(title)
             addView(snapButton)
             addView(minimizeButton)
@@ -66,7 +66,7 @@ class RadarOverlayManager(
 
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(header, LinearLayout.LayoutParams(dp(220), dp(36)))
+            addView(header, LinearLayout.LayoutParams(dp(168), dp(32)))
             addView(radar)
         }
 
@@ -80,7 +80,7 @@ class RadarOverlayManager(
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = screenW - dp(220) - dp(24) // right side: MLBB's minimap is top-left
+            x = screenW - dp(168) - dp(12) // right side: MLBB's minimap is top-left
             y = dp(48)
         }
 

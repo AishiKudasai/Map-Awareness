@@ -30,6 +30,7 @@ class MovementTracker(
         var velocityX: Float? = null,
         var velocityY: Float? = null,
         var directionConfidence: Float = 0f,
+        var hitCount: Int = 1,
         val history: ArrayDeque<PositionSample> = ArrayDeque()
     )
 
@@ -63,6 +64,7 @@ class MovementTracker(
                 val dx = d.x - candidate.x
                 val dy = d.y - candidate.y
                 val speed = hypot(dx, dy) / dt
+                candidate.hitCount += 1
                 candidate.previousX = candidate.x
                 candidate.previousY = candidate.y
                 candidate.velocityX = if (speed <= maxSpeedPerSecond) dx / dt else null
@@ -83,7 +85,7 @@ class MovementTracker(
         }
 
         tracks.removeAll { now - it.lastSeen > retentionMs }
-        val results = tracks.map { t ->
+        val results = tracks.filter { it.hitCount >= 2 }.map { t ->
             TrackedIndicator(
                 id = t.id, type = t.type, x = t.x, y = t.y, radius = t.radius,
                 recognitionConfidence = t.recognition, colorConfidence = t.color,
